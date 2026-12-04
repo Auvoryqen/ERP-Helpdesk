@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ERP Helpdesk | Managed by Auvoryqen Technologies</title>
+<style>
+:root{--bg:#14040c;--ink:#fff0f5;--mut:#d79ab2;--cy:#ff5c9a;--vi:#ff4057;--line:rgba(255,120,170,.22);--card:rgba(48,10,28,.72);--ok:#35e0a1;--warn:#ffb84d;--bad:#ff8a8a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2}
+.hide{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(10px)}
+.btn{border:0;border-radius:999px;padding:10px 20px;font:600 14px inherit;font-family:inherit;cursor:pointer;background:linear-gradient(120deg,var(--cy),var(--vi));color:#1a0309}
+.btn.o{background:transparent;color:var(--cy);border:1.5px solid var(--cy)}
+.btn.s{padding:6px 14px;font-size:13px}
+input,select,textarea{width:100%;background:rgba(22,4,12,.8);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+label{display:grid;gap:5px;color:var(--mut);font-size:13px}
+.g2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:640px){.g2{grid-template-columns:1fr}}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+#auth .card{width:100%;max-width:420px;display:grid;gap:12px}
+#auth h1{font-size:32px}
+.tabs{display:flex;gap:8px}
+.err{color:var(--bad);font-size:13px;min-height:1.2em}
+header{border-bottom:1px solid var(--line);backdrop-filter:blur(10px);background:rgba(20,4,12,.72);position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:10px}
+.badge{font-size:11px;padding:2px 10px;border-radius:99px;border:1px solid var(--cy);color:var(--cy)}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:20px 0}
+.stat b{display:block;font-size:28px;font-family:Georgia,serif}
+.stat span{color:var(--mut);font-size:12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar>*{width:auto;flex:1 1 140px}.bar .btn{flex:0 0 auto}
+.tk{display:grid;gap:6px;cursor:pointer;margin-bottom:10px;padding:16px}
+.tk:hover{border-color:var(--cy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.pill{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.st-Open{color:var(--warn);border-color:var(--warn)}.st-In\ Progress{color:var(--cy);border-color:var(--cy)}
+.st-Waiting\ on\ User{color:var(--vi);border-color:var(--vi)}.st-Resolved,.st-Closed{color:var(--ok);border-color:var(--ok)}
+.p-High,.p-Critical,.late{color:var(--bad)}
+.meta{color:var(--mut);font-size:13px}
+dialog{background:#2a0818;color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(640px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(14,2,8,.78)}
+.th{width:130px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;margin:4px 6px 4px 0}.th.big{width:100%;height:auto;cursor:zoom-out}
+.cm{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;font-size:14px}
+.cm.a{border-color:var(--cy)}
+#toast{position:fixed;right:16px;bottom:16px;z-index:20;display:grid;gap:8px}
+#toast div{background:#3a0c22;border:1px solid var(--cy);border-radius:12px;padding:10px 16px;max-width:300px}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="cfgwarn" class="hide wrap" style="padding-top:40px"><div class="card"><h2>Setup needed</h2><p class="meta">Open index.html and fill in CFG at the top of the script with your Firebase details and admin email. See README.md.</p></div></div>
+
+<div id="auth" class="hide"><div class="card">
+<h1>ERP Helpdesk</h1><p class="meta">Raise ERP issues and follow them live until they are solved.</p><p style="color:var(--cy);font-size:13px;font-weight:600">Managed by Auvoryqen Technologies</p>
+<div class="tabs"><button class="btn s" id="tl" type="button">Login</button><button class="btn s o" id="ts" type="button">Sign up</button></div>
+<form id="af" style="display:grid;gap:10px" novalidate>
+<div id="sf" class="hide" style="display:grid;gap:10px">
+<label>Full name<input id="an" maxlength="80"></label>
+<label>Company / plant<input id="ac" maxlength="80"></label>
+<label>Phone<input id="ap" maxlength="20"></label></div>
+<label>Email<input id="ae" type="email" autocomplete="username"></label>
+<label>Password (min 6)<input id="aw" type="password" autocomplete="current-password"></label>
+<div class="err" id="ae2" role="alert"></div>
+<button class="btn" id="ab" type="submit">Login</button>
+<button class="btn o s" id="afg" type="button">Forgot password</button>
+</form></div></div>
+
+<div id="app" class="hide">
+<header><div class="wrap"><div><h3>ERP Helpdesk <span class="badge" id="role"></span></h3><div class="meta" style="font-size:11px">Managed by Auvoryqen Technologies</div></div>
+<div class="row" style="gap:12px"><span class="meta" id="who"></span><button class="btn o s" id="out">Log out</button></div></div></header>
+<div class="wrap">
+<div class="stats" id="stats"></div>
+<div class="bar">
+<input id="q" placeholder="Search tickets…" aria-label="Search">
+<select id="fs" aria-label="Status filter"></select>
+<select id="fm" aria-label="Module filter"></select>
+<button class="btn" id="nt">+ New ticket</button></div>
+<div id="list"></div>
+<p class="meta" style="text-align:center;padding:30px 0">ERP Helpdesk · Managed by <b>Auvoryqen Technologies</b></p>
+</div></div>
+
+<dialog id="dn"><form id="nf" style="display:grid;gap:12px" novalidate>
+<h2>Raise a ticket</h2>
+<div class="g2"><label>ERP module<select id="nm" required></select></label>
+<label>Priority<select id="np"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select></label></div>
+<label>Issue title<input id="nti" required maxlength="120"></label>
+<label>Details (what happened, error message, transaction/screen)<textarea id="nd" rows="5" required maxlength="2000"></textarea></label>
+<label>Expected resolution date<input id="ne" type="date" required></label>
+<label>Attach screenshots (optional, up to 3 images)<input id="nimg" type="file" accept="image/*" multiple></label><div class="meta" id="nprev"></div>
+<div class="err" id="ne2"></div>
+<div class="row"><button class="btn o" type="button" id="nx">Cancel</button><button class="btn" id="nsub" type="submit">Submit ticket</button></div>
+</form></dialog>
+
+<dialog id="dd"><div id="dc"></div></dialog>
+<div id="toast"></div>
+
+<script type="module">
+/* ===== FILL THESE IN (see README.md) ===== */
+const CFG={
+  firebase:{
+    apiKey:"AIzaSyA25LpyVBGv33pcWEafpjyoo2zYcQKn8Mw",
+    authDomain:"erp-helpdesk-a405a.firebaseapp.com",
+    projectId:"erp-helpdesk-a405a",
+    appId:"1:656535459286:web:eb43d6646ae70bb17c4077"
+  },
+  admin:"gaurangluthra21@gmail.com",
+  notify:"https://script.google.com/macros/s/AKfycbzYAYDMtVQBM56_l3ztM3clxIFnzhLxkV5Zn-2_LgNL0b8wg3OqGpDmPbJbOzfJrUBpOg/exec"
+};
+/* ========================================= */
+const MODS=["Quality","Sales","Purchase","Production","Plant Maintenance","Finance","Administration","Fixed Asset","CRM","Other"];
+const STS=["Open","In Progress","Waiting on User","Resolved","Closed"];
+const $=s=>document.querySelector(s);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>t&&t.toDate?t.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'…';
+
+/* ---------- multi-layer 3D / 4D background (pink and red) ---------- */
+(()=>{const cv=$('#bg'),c=cv.getContext('2d');let W,H;const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener('resize',rs);
+const R=Math.random,TAU=6.2832,rot=(v,i,j,a)=>{const x=v[i],y=v[j],s=Math.sin(a),k=Math.cos(a);v[i]=x*k-y*s;v[j]=x*s+y*k};
+const p3=(x,y,z,ox,oy,S)=>{const k=1.7/(2.7+z);return[ox+x*k*S,oy+y*k*S,k]};
+const stars=[];for(let i=0;i<200;i++)stars.push([R()*2-1,R()*2-1,R()]);
+const N=[];for(let i=0;i<50;i++)N.push([R()*2.4-1.2,R()*2.4-1.2,R()*2.4-1.2]);
+const tV=[];for(let i=0;i<16;i++)tV.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);
+const tE=[];for(let i=0;i<16;i++)for(let b=1;b<16;b<<=1)if(!(i&b))tE.push([i,i|b]);
+const sV=[];for(let i=0;i<8;i++){const v=[0,0,0,0];v[i>>1]=i&1?1.5:-1.5;sV.push(v)}
+const sE=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)if((i>>1)!==(j>>1))sE.push([i,j]);
+const cV=[];for(let i=0;i<8;i++)cV.push([i&1?.5:-.5,i&2?.5:-.5,i&4?.5:-.5]);
+const cE=[];for(let i=0;i<8;i++)for(let b=1;b<8;b<<=1)if(!(i&b))cE.push([i,i|b]);
+const cubes=[];for(let i=0;i<7;i++)cubes.push({x:R(),y:R(),s:.5+R()*.8,a:R()*TAU,v:.2+R()*.5,d:.02+R()*.03});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5});
+const xf=(v,t,m,n)=>{const p=v.slice();rot(p,0,3,t*.45);rot(p,1,3,t*.31);rot(p,2,3,t*.23);rot(p,0,1,t*.17+m);rot(p,1,2,t*.13+n);return p};
+function s4(V,E,ox,oy,S,t,col,m,n){const T=V.map(v=>{const p=xf(v,t,m,n),w=1/(2.6-p[3]),q=p3(p[0]*w*1.6,p[1]*w*1.6,p[2]*w*1.6,ox,oy,S);return q});
+ c.lineWidth=1.6;for(const [a,b] of E){c.strokeStyle=col+Math.min(.9,(T[a][2]+T[b][2])*.42)+')';c.beginPath();c.moveTo(T[a][0],T[a][1]);c.lineTo(T[b][0],T[b][1]);c.stroke()}
+ c.fillStyle='#ffe0ea';for(const q of T){c.beginPath();c.arc(q[0],q[1],2.6,0,TAU);c.fill()}}
+function f(ms){const t=still?3:ms/1000,M=Math.min(W,H);
+ c.globalCompositeOperation='source-over';c.fillStyle='#14040c';c.fillRect(0,0,W,H);
+ for(const [x,y,col,ph] of [[.2,.25,'255,60,120',0],[.8,.3,'255,50,70',2],[.5,.85,'200,40,150',4]]){const X=W*(x+Math.sin(t*.12+ph)*.1),Y=H*(y+Math.cos(t*.1+ph)*.1),g=c.createRadialGradient(X,Y,0,X,Y,Math.max(W,H)*.55);g.addColorStop(0,'rgba('+col+',.26)');g.addColorStop(1,'rgba('+col+',0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ c.globalCompositeOperation='lighter';
+ // starfield
+ for(const s of stars){const z0=s[2];s[2]-=.004;if(s[2]<=.02){s[0]=R()*2-1;s[1]=R()*2-1;s[2]=1;continue}
+  c.strokeStyle='rgba(255,200,215,'+Math.min(.8,(1-s[2]))+')';c.lineWidth=(1-s[2])*2;c.beginPath();c.moveTo(W/2+s[0]/(z0+.008)*M*.19,H/2+s[1]/(z0+.008)*M*.19);c.lineTo(W/2+s[0]/s[2]*M*.19,H/2+s[1]/s[2]*M*.19);c.stroke()}
+ // grid floor
+ const hy=H*.7,off=(t*.3)%1;for(let i=0;i<14;i++){const p=(i+off)/14;c.strokeStyle='rgba(255,70,120,'+p*.3+')';c.lineWidth=1;c.beginPath();c.moveTo(0,hy+(H-hy)*p*p);c.lineTo(W,hy+(H-hy)*p*p);c.stroke()}
+ for(let k=-14;k<=14;k++){c.strokeStyle='rgba(255,70,120,.14)';c.beginPath();c.moveTo(W/2+k*W*.012,hy);c.lineTo(W/2+k*W*.14,H);c.stroke()}
+ // node network
+ const P=N.map(n=>{const v=n.slice();rot(v,0,2,t*.12+mx*1.2);rot(v,1,2,my*.6);return p3(v[0]*1.3,v[1],v[2],W/2,H/2,M*.5)});
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1])/M;if(d<.2){c.strokeStyle='rgba(255,150,190,'+(.2-d)*1.6+')';c.lineWidth=1;c.beginPath();c.moveTo(P[i][0],P[i][1]);c.lineTo(P[j][0],P[j][1]);c.stroke()}}
+ for(const q of P){c.fillStyle='rgba(255,170,200,'+Math.min(.9,q[2]*.55)+')';c.beginPath();c.arc(q[0],q[1],Math.max(1,q[2]*3),0,TAU);c.fill()}
+ // double helix (left)
+ const hs=M*.3;for(let s=0;s<2;s++)for(let i=0;i<44;i++){const a=i*.42+t*.9+s*Math.PI,v=[Math.cos(a)*.35,(i/43-.5)*2.7,Math.sin(a)*.35];rot(v,0,2,mx);const q=p3(v[0],v[1],v[2],W*.07+hs*.4,H/2,hs);
+  c.fillStyle=(s?'rgba(255,90,90,':'rgba(255,120,180,')+Math.min(.9,q[2]*.5)+')';c.beginPath();c.arc(q[0],q[1],Math.max(1,q[2]*3),0,TAU);c.fill()}
+ // gyroscope rings (3 orthogonal 3D rings)
+ const gx=W*.2,gy=H*.22,gs=M*.2;for(let r=0;r<3;r++){c.strokeStyle='rgba(255,'+(90+r*50)+','+(150-r*30)+',.55)';c.lineWidth=1.8;c.beginPath();
+  for(let k=0;k<=48;k++){const a=k/48*TAU,v=[Math.cos(a),Math.sin(a),0];rot(v,1,2,r*1.05+t*.5);rot(v,0,2,r*.9+t*.4);rot(v,0,1,t*.3*(r+1)*.5);const q=p3(v[0],v[1],v[2],gx,gy,gs);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke()}
+ // floating 3D cubes
+ for(const b of cubes){b.a+=b.d*.1;const ox=W*(.1+.8*((b.x+t*.01*b.v)%1)),oy=H*(.1+.6*(b.y+Math.sin(t*.3+b.a)*.08)),Q=cV.map(v=>{const p=v.slice();rot(p,0,1,t*b.v+b.a);rot(p,1,2,t*b.v*.7);rot(p,0,2,t*.3);return p3(p[0],p[1],p[2],ox,oy,M*.12*b.s)});
+  c.strokeStyle='rgba(255,110,150,.42)';c.lineWidth=1.3;for(const [a,e] of cE){c.beginPath();c.moveTo(Q[a][0],Q[a][1]);c.lineTo(Q[e][0],Q[e][1]);c.stroke()}}
+ // 4D shapes
+ s4(tV,tE,W*(W>800?.77:.5),H*.4,M*.3,t,'rgba(255,80,120,',mx,my);
+ s4(sV,sE,W*(W>800?.45:.25),H*.78,M*.14,t*.8+2,'rgba(255,170,200,',-mx,-my);
+ if(!still)requestAnimationFrame(f)}requestAnimationFrame(f)})();
+
+/* ---------- toast + beep ---------- */
+function toast(m){const d=document.createElement('div');d.textContent=m;$('#toast').append(d);setTimeout(()=>d.remove(),6000)}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+
+/* ---------- Firebase ---------- */
+if(!CFG.firebase.apiKey||!CFG.admin){$('#cfgwarn').classList.remove('hide')}else{
+const V_='10.12.2',B='https://www.gstatic.com/firebasejs/'+V_+'/';
+const {initializeApp}=await import(B+'firebase-app.js');
+const A=await import(B+'firebase-auth.js'),F=await import(B+'firebase-firestore.js');
+const app=initializeApp(CFG.firebase),auth=A.getAuth(app),db=F.getFirestore(app);
+let me=null,prof=null,admin=false,T=[],unsub=null,first=true,signup=false;
+
+/* auth screen */
+const setMode=s=>{signup=s;$('#sf').classList.toggle('hide',!s);$('#ab').textContent=s?'Create account':'Login';$('#tl').classList.toggle('o',s);$('#ts').classList.toggle('o',!s);$('#ae2').textContent=''};
+$('#tl').onclick=()=>setMode(false);$('#ts').onclick=()=>setMode(true);
+$('#af').onsubmit=async e=>{e.preventDefault();const em=$('#ae').value.trim(),pw=$('#aw').value,er=$('#ae2');er.textContent='';
+  try{if(signup){const n=$('#an').value.trim();if(!n){er.textContent='Please enter your name.';return}
+    const u=await A.createUserWithEmailAndPassword(auth,em,pw);await A.updateProfile(u.user,{displayName:n});
+    await F.setDoc(F.doc(db,'users',u.user.uid),{name:n,email:em,company:$('#ac').value.trim(),phone:$('#ap').value.trim()})}
+  else await A.signInWithEmailAndPassword(auth,em,pw)}catch(x){er.textContent=x.code.replace('auth/','').replace(/-/g,' ')}};
+$('#afg').onclick=async()=>{const em=$('#ae').value.trim();if(!em){$('#ae2').textContent='Enter your email first.';return}
+  try{await A.sendPasswordResetEmail(auth,em);$('#ae2').textContent='Reset link sent to your email.'}catch(x){$('#ae2').textContent=x.code}};
+$('#out').onclick=()=>A.signOut(auth);
+
+A.onAuthStateChanged(auth,async u=>{
+  if(unsub){unsub();unsub=null}
+  me=u;$('#auth').classList.toggle('hide',!!u);$('#app').classList.toggle('hide',!u);
+  if(!u)return;
+  admin=u.email.toLowerCase()===CFG.admin.toLowerCase();
+  const s=await F.getDoc(F.doc(db,'users',u.uid));prof=s.exists()?s.data():{name:u.displayName||u.email,email:u.email,company:'',phone:''};
+  $('#role').textContent=admin?'ADMIN':'USER';$('#who').textContent=prof.name;$('#nt').classList.toggle('hide',admin);
+  if(admin&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+  first=true;
+  const q=admin?F.collection(db,'tickets'):F.query(F.collection(db,'tickets'),F.where('uid','==',u.uid));
+  unsub=F.onSnapshot(q,snap=>{
+    if(!first)snap.docChanges().forEach(ch=>{const d=ch.doc.data();
+      if(admin&&ch.type==='added'){beep();toast('New ticket '+d.no+' from '+d.name+' ('+d.module+')');if(Notification.permission==='granted')new Notification('New ticket '+d.no,{body:d.name+': '+d.title})}
+      if(!admin&&ch.type==='modified')toast('Ticket '+d.no+' is now: '+d.status)});
+    first=false;T=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||9e9)-(a.createdAt?.seconds||9e9));render()},
+    err=>toast('Cannot load tickets: '+err.code))});
+
+/* list */
+$('#fs').innerHTML='<option value="">All statuses</option>'+STS.map(s=>'<option>'+s+'</option>').join('');
+$('#fm').innerHTML='<option value="">All modules</option>'+MODS.map(s=>'<option>'+s+'</option>').join('');
+$('#nm').innerHTML=MODS.map(s=>'<option>'+s+'</option>').join('');
+['q','fs','fm'].forEach(i=>$('#'+i).addEventListener('input',()=>render()));
+const done=t=>t.status==='Resolved'||t.status==='Closed';
+function render(){
+  const cnt=s=>T.filter(t=>t.status===s).length,od=T.filter(t=>!done(t)&&t.expected&&t.expected<new Date().toISOString().slice(0,10)).length;
+  $('#stats').innerHTML=[['Total',T.length],['Open',cnt('Open')],['In progress',cnt('In Progress')],['Waiting',cnt('Waiting on User')],['Resolved',cnt('Resolved')+cnt('Closed')],['Overdue',od]].map(([l,n])=>'<div class="card stat"><b>'+n+'</b><span>'+l+'</span></div>').join('');
+  const q=$('#q').value.toLowerCase(),fs=$('#fs').value,fm=$('#fm').value;
+  const L=T.filter(t=>(!fs||t.status===fs)&&(!fm||t.module===fm)&&(!q||(t.title+t.no+t.name+t.desc).toLowerCase().includes(q)));
+  $('#list').innerHTML=L.length?L.map(t=>{const late=!done(t)&&t.expected&&t.expected<new Date().toISOString().slice(0,10);
+    return '<div class="card tk" tabindex="0" data-id="'+esc(t.id)+'"><div class="row"><b>'+esc(t.no)+' · '+esc(t.title)+'</b><span class="pill st-'+esc(t.status)+'">'+esc(t.status)+'</span></div>'
+    +'<div class="meta">'+esc(t.module)+' · <span class="p-'+esc(t.priority)+'">'+esc(t.priority)+'</span>'+(admin?' · '+esc(t.name)+(t.company?' ('+esc(t.company)+')':''):'')+'</div>'
+    +'<div class="meta">Raised '+fmt(t.createdAt)+' · Expected by <span class="'+(late?'late':'')+'">'+esc(t.expected)+(late?' (overdue)':'')+'</span></div></div>'}).join('')
+    :'<div class="card meta">No tickets yet.'+(admin?'':' Click “New ticket” to raise one.')+'</div>'}
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.tk');if(c)openT(c.dataset.id)});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.tk');if(c)openT(c.dataset.id)}});
+
+/* new ticket */
+$('#nt').onclick=()=>{$('#ne').min=new Date().toISOString().slice(0,10);$('#dn').showModal()};
+$('#nx').onclick=()=>$('#dn').close();
+const shrink=f=>new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{let w=im.width,h=im.height;const m=1200;if(Math.max(w,h)>m){const k=m/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+  d.length>600000?rej(new Error('Image too large')):res(d)};im.src=r.result};r.readAsDataURL(f)});
+function notify(p){if(!CFG.notify)return;try{fetch(CFG.notify,{method:'POST',mode:'no-cors',body:new URLSearchParams(p)})}catch(e){}}
+$('#nimg').onchange=()=>{const n=$('#nimg').files.length;$('#nprev').textContent=n?(n>3?'Only the first 3 images will be used.':n+' image(s) selected'):''};
+$('#nf').onsubmit=async e=>{e.preventDefault();if(!$('#nf').checkValidity()){$('#nf').reportValidity();return}
+  const btn=$('#nsub'),er=$('#ne2');er.textContent='';btn.disabled=true;btn.textContent='Submitting…';
+  try{
+    const imgs=[];for(const f of [...$('#nimg').files].slice(0,3)){if(f.type.startsWith('image/'))imgs.push({name:f.name.slice(0,60),data:await shrink(f)})}
+    const no='T'+Date.now().toString(36).toUpperCase().slice(-6);
+    const d={no,uid:me.uid,name:prof.name,email:prof.email,phone:prof.phone||'',company:prof.company||'',module:$('#nm').value,priority:$('#np').value,title:$('#nti').value.trim(),desc:$('#nd').value.trim(),expected:$('#ne').value,status:'Open',adminNote:'',imgs:imgs.length,createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()};
+    const ref=await F.addDoc(F.collection(db,'tickets'),d);
+    for(const im of imgs)await F.addDoc(F.collection(db,'tickets',ref.id,'files'),{uid:me.uid,name:im.name,data:im.data,at:F.serverTimestamp()});
+    const p={kind:'ticket',no,name:d.name,email:d.email,phone:d.phone,company:d.company,module:d.module,priority:d.priority,title:d.title,desc:d.desc,expected:d.expected};
+    imgs.forEach((im,k)=>{p['img'+(k+1)]=im.data});notify(p);
+    $('#nf').reset();$('#nprev').textContent='';$('#dn').close();toast('Ticket '+no+' submitted')
+  }catch(x){er.textContent='Could not submit: '+(x.code||x.message)}
+  btn.disabled=false;btn.textContent='Submit ticket'};
+
+/* detail + comments */
+let cUn=null,fUn=null;
+function openT(id){const t=T.find(x=>x.id===id);if(!t)return;
+  const info='<h2>'+esc(t.no)+' · '+esc(t.title)+'</h2><p class="meta">'+esc(t.module)+' · '+esc(t.priority)+' priority · Raised '+fmt(t.createdAt)+' · Expected by '+esc(t.expected)+'</p>'
+  +(admin?'<p class="meta">From: <b>'+esc(t.name)+'</b> · '+esc(t.email)+(t.phone?' · '+esc(t.phone):'')+(t.company?' · '+esc(t.company):'')+'</p>':'')
+  +'<p style="margin:12px 0;white-space:pre-wrap">'+esc(t.desc)+'</p><div id="im"></div>';
+  const ctl=admin?'<div class="card" style="margin:12px 0;display:grid;gap:10px"><label>Status<select id="xs">'+STS.map(s=>'<option'+(s===t.status?' selected':'')+'>'+s+'</option>').join('')+'</select></label><label>Resolution / note for user<textarea id="xn" rows="3" maxlength="1000">'+esc(t.adminNote)+'</textarea></label><button class="btn" id="xsv">Save update</button></div>'
+    :(t.adminNote?'<div class="card" style="margin:12px 0"><b>Status: '+esc(t.status)+'</b><p>'+esc(t.adminNote)+'</p></div>':'<p class="pill st-'+esc(t.status)+'" style="display:inline-block">'+esc(t.status)+'</p>');
+  $('#dc').innerHTML=info+ctl+'<h3>Conversation</h3><div id="cl"></div><form id="cf" class="row" style="margin-top:8px"><input id="ci" placeholder="Write a message…" maxlength="500" style="flex:1"><button class="btn s">Send</button></form><div class="row" style="margin-top:14px"><span></span><button class="btn o s" id="xc">Close</button></div>';
+  $('#dd').showModal();
+  if(cUn)cUn();if(fUn)fUn();
+  fUn=F.onSnapshot(F.collection(db,'tickets',id,'files'),s=>{$('#im').innerHTML=s.docs.map(d=>d.data()).filter(x=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.data||'')).map(x=>'<img class="th" alt="'+esc(x.name)+'" src="'+x.data+'">').join('')});
+  cUn=F.onSnapshot(F.collection(db,'tickets',id,'comments'),s=>{const L=s.docs.map(d=>d.data()).sort((a,b)=>(a.at?.seconds||9e9)-(b.at?.seconds||9e9));
+    $('#cl').innerHTML=L.length?L.map(c=>'<div class="cm'+(c.admin?' a':'')+'"><b>'+esc(c.name)+(c.admin?' (support)':'')+'</b> <span class="meta">'+fmt(c.at)+'</span><br>'+esc(c.text)+'</div>').join(''):'<p class="meta">No messages yet.</p>'});
+  $('#cf').onsubmit=async e=>{e.preventDefault();const v=$('#ci').value.trim();if(!v)return;$('#ci').value='';
+    await F.addDoc(F.collection(db,'tickets',id,'comments'),{uid:me.uid,name:prof.name,admin,text:v,at:F.serverTimestamp()});if(!admin)notify({kind:'reply',no:t.no,title:t.title,name:prof.name,email:prof.email,text:v})};
+  $('#xc').onclick=()=>$('#dd').close();
+  if(admin)$('#xsv').onclick=async()=>{const s=$('#xs').value;
+    await F.updateDoc(F.doc(db,'tickets',id),{status:s,adminNote:$('#xn').value.trim(),updatedAt:F.serverTimestamp()});toast('Ticket '+t.no+' updated');$('#dd').close()}}
+$('#dd').addEventListener('close',()=>{if(cUn){cUn();cUn=null}if(fUn){fUn();fUn=null}});
+$('#dc').addEventListener('click',e=>{if(e.target.classList.contains('th'))e.target.classList.toggle('big')});
+}
+</script>
+</body>
+</html>
